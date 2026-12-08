@@ -1,0 +1,61 @@
+[project]
+name = "gmao-backend"
+version = "0.1.0"
+description = "GMAO Project — API"
+requires-python = ">=3.12"
+dependencies = [
+  "django>=5.2,<6.0",
+  "djangorestframework>=3.16",
+  "djangorestframework-simplejwt>=5.5",
+  "drf-spectacular>=0.28",
+  "django-filter>=25.1",
+  "django-cors-headers>=4.7",
+  "django-environ>=0.12",
+  "django-celery-beat>=2.8",
+  "celery[redis]>=5.5",
+  "redis>=5.2",
+  "psycopg[binary]>=3.2",
+  "argon2-cffi>=23.1",
+  "uuid6>=2024.7.10",
+  "gunicorn>=23.0",
+  "whitenoise>=6.8",
+  "django-countries>=7.6",
+  "filetype>=1.2",
+  "openpyxl>=3.1",
+  "segno>=1.6.6",
+  "weasyprint>=70.0",
+  "pillow>=11.0",  # image de signature du jeu de démonstration (déjà installé avec WeasyPrint)
+  "pypdfium2>=4.30",
+  "pandas>=2.2",
+  "scikit-learn>=1.5",
+]
+
+[dependency-groups]
+dev = [
+  "pytest>=8.3",
+  "pytest-django>=4.9",
+  "pytest-cov>=6.0",
+  "factory-boy>=3.3",
+  "ruff>=0.8",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings.test"
+python_files = ["test_*.py"]
+addopts = "-ra --strict-markers --ds=config.settings.test"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["**/migrations/**"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "DJ", "S", "N"]
+ignore = ["S101"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S105", "S106"]
+"config/settings/test.py" = ["S105"]

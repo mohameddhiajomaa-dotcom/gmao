@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<style>
+  @page { size: A4 {{ orientation }}; margin: 14mm 12mm 16mm; @bottom-right { content: "{{ document.title }} · page " counter(page) " / " counter(pages); font-size: 7.5pt; color: #666; } }
+  body { font-family: "DejaVu Sans", sans-serif; font-size: 8.5pt; color: #111; }
+  h1 { font-size: 15pt; margin: 0 0 1mm; }
+  h2 { font-size: 11pt; margin: 6mm 0 2mm; }
+  .muted { color: #555; }
+  .figures { display: flex; flex-wrap: wrap; gap: 3mm; margin-top: 4mm; }
+  .figure { border: 1px solid #bbb; border-radius: 2mm; padding: 2mm 3mm; min-width: 38mm; }
+  .figure .label { color: #555; font-size: 7.5pt; }
+  .figure .value { font-size: 11pt; font-weight: 700; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { border-bottom: 1px solid #ccc; padding: 1.2mm 1.2mm; text-align: left; vertical-align: top; }
+  th { background: #f2f2f2; font-weight: 600; }
+  td.num, th.num { text-align: right; white-space: nowrap; }
+  .bar { display: inline-block; height: 2.2mm; background: #2563eb; vertical-align: middle; }
+  .note { margin-top: 2mm; color: #555; font-size: 7.5pt; }
+</style>
+</head>
+<body>
+  <h1>{{ document.title }}</h1>
+  <div>{{ organisation }} — {{ document.subtitle }}</div>
+  <div class="muted">Produit le {{ generated }} pour {{ user }}</div>
+  {% if document.figures %}
+  <div class="figures">
+    {% for figure in document.figures %}
+    <div class="figure"><div class="label">{{ figure.0 }}</div><div class="value">{{ figure.1 }}</div></div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% for section in sections %}
+  <h2>{{ section.title }}</h2>
+  {% if section.rows %}
+  <table>
+    <thead><tr>{% for column in section.columns %}<th{% if column.numeric %} class="num"{% endif %}>{{ column.title }}</th>{% endfor %}{% if section.bar_column is not None %}<th></th>{% endif %}</tr></thead>
+    <tbody>
+    {% for row in section.rows %}
+      <tr>{% for cell in row.cells %}<td{% if cell.numeric %} class="num"{% endif %}>{{ cell.text }}</td>{% endfor %}{% if section.bar_column is not None %}<td><span class="bar" style="width: {{ row.bar }}mm"></span></td>{% endif %}</tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">Aucune donnée sur la période.</p>
+  {% endif %}
+  {% if section.note %}<p class="note">{{ section.note }}</p>{% endif %}
+  {% endfor %}
+</body>
+</html>

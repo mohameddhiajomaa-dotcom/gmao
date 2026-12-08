@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+backend/staticfiles/
+backend/media/
+# Node
+node_modules/
+frontend/dist/
+frontend/coverage/
+# Environnement
+.env
+# Éditeurs / OS
+.idea/
+.vscode/
+*.swp
+Thumbs.db
+.DS_Store
+# Outils de suivi d’exécution
+.superpowers/

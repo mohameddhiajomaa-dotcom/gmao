@@ -1,0 +1,5 @@
+dist
+coverage
+node_modules
+src/lib/api/schema.ts
+src/components/ui

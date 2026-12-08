@@ -1,0 +1,9 @@
+import pytest
+
+
+@pytest.mark.django_db
+def test_health_reports_database_and_cache_ok(api_client):
+    response = api_client.get("/api/health/")
+
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok", "database": "ok", "cache": "ok"}

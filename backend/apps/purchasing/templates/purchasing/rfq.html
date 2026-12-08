@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<style>
+  @page { size: A4; margin: 16mm 14mm 18mm; @bottom-right { content: "{{ rfq.code }} · page " counter(page) " / " counter(pages); font-size: 8pt; color: #666; } }
+  body { font-family: "DejaVu Sans", sans-serif; font-size: 9.5pt; color: #111; }
+  h1 { font-size: 16pt; margin: 0 0 2mm; }
+  .head { display: flex; justify-content: space-between; gap: 8mm; margin-bottom: 6mm; }
+  .box { border: 1px solid #bbb; padding: 3mm; border-radius: 2mm; min-width: 70mm; }
+  .muted { color: #555; }
+  .due { font-weight: 700; margin-top: 2mm; }
+  table { width: 100%; border-collapse: collapse; margin-top: 4mm; }
+  th, td { border-bottom: 1px solid #ccc; padding: 1.6mm 1.4mm; text-align: left; vertical-align: top; }
+  th { background: #f2f2f2; font-weight: 600; }
+  .num { text-align: right; white-space: nowrap; }
+  .answer { width: 26mm; border-bottom: 1px dotted #999; }
+</style>
+</head>
+<body>
+  <div class="head">
+    <div>
+      <h1>Demande de prix {{ rfq.code }}</h1>
+      <div>{{ organisation.name }} — {{ site.name }}</div>
+      <div class="muted">Émise le {{ rfq.sent_at|date:"d/m/Y"|default:"—" }} · acheteur : {{ rfq.buyer.full_name }}{% if rfq.buyer.email %} · {{ rfq.buyer.email }}{% endif %}</div>
+      <div class="due">Réponse attendue avant le {{ rfq.response_due_on|date:"d/m/Y"|default:"—" }}</div>
+    </div>
+    <div class="box">
+      <strong>{{ supplier.name }}</strong><br>
+      {% if supplier.address %}{{ supplier.address|linebreaksbr }}<br>{% endif %}
+      {% if contact %}À l'attention de {{ contact.full_name }}{% if contact.email %} · {{ contact.email }}{% endif %}<br>{% endif %}
+      {% if supplier.tax_id %}<span class="muted">Identifiant fiscal : {{ supplier.tax_id }}</span>{% endif %}
+    </div>
+  </div>
+
+  <p>Merci de nous faire parvenir votre meilleure offre pour les articles ci-dessous : prix unitaire, délai de livraison, validité de l'offre, conditions de paiement, incoterm et frais de port. Vous pouvez proposer un article équivalent en le signalant.</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>#</th><th>Article</th><th>Votre référence</th><th class="num">Quantité</th><th>Souhaité le</th>
+        <th class="answer">Prix unitaire</th><th class="answer">Délai</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for line in lines %}
+      <tr>
+        <td>{{ forloop.counter }}</td>
+        <td>{% if line.item %}<strong>{{ line.item.code }}</strong> · {% endif %}{{ line.description }}</td>
+        <td>{{ line.supplier_reference|default:"—" }}</td>
+        <td class="num">{{ line.quantity|floatformat:"-3" }} {{ line.unit.code|default:"" }}</td>
+        <td>{{ line.needed_by|date:"d/m/Y"|default:"—" }}</td>
+        <td class="answer"></td><td class="answer"></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% if rfq.notes %}<p>{{ rfq.notes|linebreaksbr }}</p>{% endif %}
+  <p class="muted">Cette demande ne vaut pas commande. Offre à adresser à {{ rfq.buyer.full_name }}{% if rfq.buyer.email %} ({{ rfq.buyer.email }}){% endif %} en rappelant la référence {{ rfq.code }}.</p>
+</body>
+</html>

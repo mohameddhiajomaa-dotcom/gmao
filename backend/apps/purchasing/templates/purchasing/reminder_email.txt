@@ -1,0 +1,13 @@
+{% autoescape off %}Bonjour,
+
+{% if confirmation %}Nous n'avons pas encore reçu votre accusé de réception pour notre bon de commande {{ order.code }} du {{ order.ordered_on|date:"d/m/Y" }}.
+Merci de nous le transmettre en indiquant votre date de livraison pour chaque ligne.{% else %}Nous vous relançons au sujet de notre bon de commande {{ order.code }}{% if order.supplier_order_ref %} (votre référence {{ order.supplier_order_ref }}){% endif %}.
+Merci de nous confirmer la livraison des lignes suivantes :{% endif %}
+{% for line in lines %}
+- {{ line.label }} : {{ line.remaining }} à livrer{% if line.promised_on %}, promis le {{ line.promised_on|date:"d/m/Y" }}{% endif %}{% endfor %}
+{% if comment %}
+{{ comment }}
+{% endif %}
+{{ order.buyer.full_name }}
+{{ order.organisation.name }} — {{ order.site.name }}
+{% endautoescape %}

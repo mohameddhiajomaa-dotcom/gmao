@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<style>
+  @page { size: A4; margin: 16mm 14mm 18mm; @bottom-right { content: "{{ order.code }} · page " counter(page) " / " counter(pages); font-size: 8pt; color: #666; } }
+  body { font-family: "DejaVu Sans", sans-serif; font-size: 9.5pt; color: #111; }
+  h1 { font-size: 16pt; margin: 0 0 2mm; }
+  .head { display: flex; justify-content: space-between; gap: 8mm; margin-bottom: 6mm; }
+  .box { border: 1px solid #bbb; padding: 3mm; border-radius: 2mm; min-width: 70mm; }
+  .muted { color: #555; }
+  table { width: 100%; border-collapse: collapse; margin-top: 4mm; }
+  th, td { border-bottom: 1px solid #ccc; padding: 1.6mm 1.4mm; text-align: left; vertical-align: top; }
+  th { background: #f2f2f2; font-weight: 600; }
+  .num { text-align: right; white-space: nowrap; }
+  .totals { margin-left: auto; width: 75mm; margin-top: 4mm; }
+  .totals td { border: none; padding: 1mm; }
+  .grand { font-weight: 700; border-top: 1px solid #111 !important; }
+</style>
+</head>
+<body>
+  <div class="head">
+    <div>
+      <h1>Bon de commande {{ order.code }}</h1>
+      <div>{{ organisation.name }} — {{ site.name }}</div>
+      <div class="muted">Commandé le {{ order.ordered_on|default_if_none:"—" }} · acheteur : {{ order.buyer.full_name }}</div>
+      {% if order.requested_delivery_on %}<div>Livraison souhaitée : {{ order.requested_delivery_on }}</div>{% endif %}
+    </div>
+    <div class="box">
+      <strong>{{ supplier.name }}</strong><br>
+      {% if supplier.address %}{{ supplier.address|linebreaksbr }}<br>{% endif %}
+      {% if contact %}À l'attention de {{ contact.full_name }}{% if contact.email %} · {{ contact.email }}{% endif %}<br>{% endif %}
+      {% if supplier.tax_id %}<span class="muted">Identifiant fiscal : {{ supplier.tax_id }}</span>{% endif %}
+    </div>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Article</th><th>Référence fournisseur</th><th class="num">Quantité</th>
+        <th class="num">Prix unitaire ({{ order.currency }})</th><th class="num">TVA</th><th class="num">Montant HT</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for line in lines %}
+      <tr>
+        <td>{% if line.item %}<strong>{{ line.item.code }}</strong> · {% endif %}{{ line.description }}</td>
+        <td>{{ line.supplier_item.supplier_reference|default:"—" }}</td>
+        <td class="num">{{ line.quantity_ordered|floatformat:"-3" }}</td>
+        <td class="num">{{ line.unit_price|floatformat:3 }}</td>
+        <td class="num">{{ line.vat_rate|floatformat:"-2" }} %</td>
+        <td class="num">{{ line.amount|floatformat:3 }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <table class="totals">
+    {% if order.shipping_fee %}<tr><td>Frais de port</td><td class="num">{{ order.shipping_fee|floatformat:3 }} {{ order.currency }}</td></tr>{% endif %}
+    <tr><td>Total HT</td><td class="num">{{ order.total_excl_tax|floatformat:3 }} {{ order.currency }}</td></tr>
+    <tr><td>TVA</td><td class="num">{{ order.total_tax|floatformat:3 }} {{ order.currency }}</td></tr>
+    <tr><td class="grand">Total TTC</td><td class="num grand">{{ total_incl_tax|floatformat:3 }} {{ order.currency }}</td></tr>
+  </table>
+
+  <p class="muted">
+    {% if order.incoterm %}Incoterm : {{ order.incoterm }} · {% endif %}
+    {% if order.payment_terms %}Paiement : {{ order.payment_terms }} · {% endif %}
+    {% if order.currency != organisation.currency and order.exchange_rate %}Taux : 1 {{ order.currency }} = {{ order.exchange_rate|floatformat:"-6" }} {{ organisation.currency }}{% endif %}
+  </p>
+  {% if order.notes %}<p>{{ order.notes|linebreaksbr }}</p>{% endif %}
+  <p class="muted">Merci d'accuser réception de cette commande en indiquant votre numéro de confirmation et la date de livraison promise pour chaque ligne.</p>
+</body>
+</html>

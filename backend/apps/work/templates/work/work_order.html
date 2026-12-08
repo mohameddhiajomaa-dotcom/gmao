@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>{{ wo.code }}</title>
+<style>
+  @page { size: A4; margin: 14mm 12mm 16mm;
+    @bottom-right { content: "{{ wo.code }} · page " counter(page) " / " counter(pages); font-size: 8pt; color: #666; } }
+  body { font-family: "DejaVu Sans", sans-serif; font-size: 9pt; color: #111; }
+  h1 { font-size: 15pt; margin: 0 0 1mm; }
+  h2 { font-size: 10.5pt; margin: 5mm 0 1.5mm; border-bottom: 0.4mm solid #333; padding-bottom: 0.5mm; }
+  .muted { color: #555; }
+  .header { display: table; width: 100%; }
+  .header > div { display: table-cell; vertical-align: top; }
+  .header .right { text-align: right; }
+  table.grid { width: 100%; border-collapse: collapse; }
+  table.grid th, table.grid td { border: 0.2mm solid #999; padding: 1mm 1.5mm; text-align: left; vertical-align: top; }
+  table.grid th { background: #eee; font-weight: bold; }
+  table.facts td { padding: 0.5mm 3mm 0.5mm 0; vertical-align: top; }
+  .box { display: inline-block; width: 3.2mm; height: 3.2mm; border: 0.3mm solid #333; vertical-align: middle; }
+  .report { white-space: pre-line; border: 0.2mm solid #999; padding: 2mm; min-height: 20mm; }
+  .signatures { display: table; width: 100%; margin-top: 4mm; }
+  .signatures > div { display: table-cell; width: 50%; padding-right: 4mm; }
+  .zone { border: 0.3mm solid #333; height: 25mm; margin-top: 1mm; }
+  .signature img { max-height: 25mm; max-width: 80mm; }
+  .warning { color: #a00; font-weight: bold; }
+</style>
+</head>
+<body>
+<div class="header">
+  <div>
+    <h1>{{ wo.code }} · {{ wo.title }}</h1>
+    <div class="muted">{{ organisation.name }} · {{ wo.site.name }}</div>
+  </div>
+  <div class="right">
+    <div><strong>Bon de travail</strong></div>
+    <div>{{ wo_type }} · priorité {{ wo.priority }}</div>
+    <div>Statut : {{ status }}</div>
+  </div>
+</div>
+
+<table class="facts">
+  <tr><td class="muted">Machine</td><td>{% if machine %}{{ machine.code }} · {{ machine.name }}{% else %}—{% endif %}</td></tr>
+  {% if component %}<tr><td class="muted">Composant</td><td>{{ component.code }} · {{ component.name }}</td></tr>{% endif %}
+  <tr><td class="muted">Emplacement</td><td>{% if location %}{{ location.code }} · {{ location.name }}{% else %}—{% endif %}</td></tr>
+  {% if origin %}<tr><td class="muted">Demande</td><td>{{ origin.code }} ({{ origin.requested_by.full_name }})</td></tr>{% endif %}
+  <tr><td class="muted">Équipe</td><td>{{ wo.team.name|default:"—" }}</td></tr>
+  <tr><td class="muted">Responsable</td><td>{{ wo.lead_employee.full_name|default:"—" }}</td></tr>
+  <tr><td class="muted">Prévu</td><td>{{ planned_start|date:"d/m/Y H:i"|default:"—" }} · échéance {{ due_date|date:"d/m/Y H:i"|default:"—" }}</td></tr>
+  <tr><td class="muted">Réalisé</td><td>{{ actual_start|date:"d/m/Y H:i"|default:"—" }} → {{ actual_end|date:"d/m/Y H:i"|default:"—" }}</td></tr>
+  {% if wo.production_stopped %}<tr><td class="muted">Arrêt</td><td class="warning">Production arrêtée : {{ downtime_start|date:"d/m/Y H:i"|default:"—" }} → {{ downtime_end|date:"d/m/Y H:i"|default:"—" }}</td></tr>{% endif %}
+</table>
+
+{% if wo.description %}<h2>Description</h2><div class="report">{{ wo.description }}</div>{% endif %}
+
+<h2>Tâches</h2>
+{% if tasks %}
+<table class="grid">
+  <tr><th>N°</th><th>Tâche</th><th>Attendu</th><th>Résultat</th><th>Par</th></tr>
+  {% for task in tasks %}
+  <tr>
+    <td>{{ task.sequence }}</td>
+    <td>{{ task.description }}</td>
+    <td>{% if task.result_type == "MEASURE" %}{{ task.expected_min|floatformat:"-2"|default:"—" }} à {{ task.expected_max|floatformat:"-2"|default:"—" }} {{ task.unit.code|default:"" }}{% endif %}</td>
+    <td>{% if task.result %}{{ task.get_result_display }}{% if task.measured_value is not None %} · {{ task.measured_value|floatformat:"-2" }}{% endif %}{% if task.comment %} · {{ task.comment }}{% endif %}{% else %}<span class="box"></span> OK <span class="box"></span> NOK{% endif %}</td>
+    <td>{{ task.done_by.full_name|default:"" }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}<p class="muted">Aucune tâche.</p>{% endif %}
+
+<h2>Sécurité</h2>
+<p><strong>EPI requis :</strong> {% if ppe %}{{ ppe|join:", " }}{% else %}aucun{% endif %}</p>
+{% if permits %}
+<table class="grid">
+  <tr><th>Permis</th><th>Numéro</th><th>Validité</th><th>Statut</th></tr>
+  {% for permit in permits %}
+  <tr><td>{{ permit.get_permit_type_display }}</td><td>{{ permit.number }}</td><td>{{ permit.valid_from|date:"d/m/Y H:i" }} → {{ permit.valid_to|date:"d/m/Y H:i" }}</td><td>{{ permit.get_status_display }}</td></tr>
+  {% endfor %}
+</table>
+{% endif %}
+{% if wo.requires_loto or locks or unlocks %}
+<table class="grid" style="margin-top: 2mm">
+  <tr><th>Phase</th><th>Point d'isolement</th><th>Énergie</th><th>Consigne</th><th>Fait</th><th>Vérifié</th></tr>
+  {% for step in locks %}
+  <tr><td>Consignation {{ step.sequence }}</td><td>{{ step.isolation_point }}</td><td>{{ step.get_energy_type_display }}</td><td>{{ step.instruction }}</td><td>{% if step.done_at %}{{ step.done_by.full_name }}{% else %}<span class="box"></span>{% endif %}</td><td>{% if step.verified_at %}{{ step.verified_by.full_name }}{% else %}<span class="box"></span>{% endif %}</td></tr>
+  {% endfor %}
+  {% for step in unlocks %}
+  <tr><td>Déconsignation {{ step.sequence }}</td><td>{{ step.isolation_point }}</td><td>{{ step.get_energy_type_display }}</td><td>{{ step.instruction }}</td><td>{% if step.done_at %}{{ step.done_by.full_name }}{% else %}<span class="box"></span>{% endif %}</td><td>{% if step.verified_at %}{{ step.verified_by.full_name }}{% else %}<span class="box"></span>{% endif %}</td></tr>
+  {% endfor %}
+</table>
+{% endif %}
+
+<h2>Ressources</h2>
+<table class="grid">
+  <tr><th>Main d'œuvre prévue</th><th>Heures</th><th>Effectif</th></tr>
+  {% for row in assignments %}<tr><td>{{ row.trade.name }}{% if row.employee %} · {{ row.employee.full_name }}{% endif %}</td><td>{{ row.planned_hours|floatformat:"-2" }}</td><td>{{ row.headcount }}</td></tr>{% empty %}<tr><td colspan="3" class="muted">—</td></tr>{% endfor %}
+</table>
+{% if time_entries %}
+<table class="grid" style="margin-top: 2mm">
+  <tr><th>Pointage</th><th>Début</th><th>Heures</th></tr>
+  {% for entry in time_entries %}<tr><td>{{ entry.employee.full_name }}</td><td>{{ entry.started_at|date:"d/m/Y H:i" }}</td><td>{{ entry.hours|floatformat:"-2" }}</td></tr>{% endfor %}
+</table>
+{% endif %}
+{% if parts %}
+<table class="grid" style="margin-top: 2mm">
+  <tr><th>Pièce</th><th>Prévue</th><th>Utilisée</th></tr>
+  {% for part in parts %}<tr><td>{% if part.item %}{{ part.item.code }} · {{ part.item.name }}{% else %}{{ part.description }}{% endif %}</td><td>{{ part.quantity_planned|floatformat:"-3" }}</td><td>{{ part.quantity_used|floatformat:"-3" }}</td></tr>{% endfor %}
+</table>
+{% endif %}
+{% if tools %}<p><strong>Outillage :</strong> {% for tool in tools %}{{ tool.tool.label_fr }} × {{ tool.quantity }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+{% if services %}<p><strong>Sous-traitance :</strong> {% for row in services %}{{ row.company.name }} ({{ row.description }}){% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+
+<h2>Clôture</h2>
+<table class="facts">
+  <tr><td class="muted">Classe</td><td>{% if wo.failure_class %}{{ wo.failure_class.code }} · {{ wo.failure_class.label_fr }}{% else %}—{% endif %}</td></tr>
+  <tr><td class="muted">Problème</td><td>{% if wo.failure_problem %}{{ wo.failure_problem.code }} · {{ wo.failure_problem.label_fr }}{% else %}—{% endif %}</td></tr>
+  <tr><td class="muted">Cause</td><td>{% if wo.failure_cause %}{{ wo.failure_cause.label_fr }}{% else %}—{% endif %}</td></tr>
+  <tr><td class="muted">Remède</td><td>{% if wo.failure_remedy %}{{ wo.failure_remedy.label_fr }}{% else %}—{% endif %}</td></tr>
+  <tr><td class="muted">Composant défaillant</td><td>{% if wo.failed_component %}{{ wo.failed_component.code }} · {{ wo.failed_component.name }}{% else %}—{% endif %}</td></tr>
+</table>
+<div class="report">{{ wo.completion_report }}</div>
+
+<div class="signatures">
+  {% if signature %}
+  <div class="signature">
+    <div><strong>Signé par {{ wo.signed_by_name }}</strong> le {{ signed_at|date:"d/m/Y H:i" }}</div>
+    <img src="{{ signature }}" alt="Signature">
+  </div>
+  {% else %}
+  <div><strong>Intervenant</strong><div class="zone"></div></div>
+  <div><strong>Responsable</strong><div class="zone"></div></div>
+  {% endif %}
+</div>
+<p class="muted">Imprimé le {{ printed_at|date:"d/m/Y H:i" }}</p>
+</body>
+</html>

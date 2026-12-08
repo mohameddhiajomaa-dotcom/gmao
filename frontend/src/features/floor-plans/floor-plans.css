@@ -1,0 +1,115 @@
+/* Plan d'usine (lot 19.1) : icônes Leaflet en HTML (divIcon). */
+
+.plan-map {
+  height: 100%;
+  min-height: 420px;
+  width: 100%;
+  background: var(--muted);
+  border-radius: 0.5rem;
+  cursor: default;
+}
+
+.plan-tool .leaflet-container {
+  cursor: crosshair;
+}
+
+.plan-icon {
+  background: transparent;
+  border: 0;
+}
+
+.plan-machine {
+  position: relative;
+  display: block;
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: var(--plan-color);
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 1px rgb(15 23 42 / 0.45);
+}
+
+.plan-machine--late {
+  box-shadow: 0 0 0 3px #dc2626;
+}
+
+.plan-machine--selected {
+  outline: 3px solid #2563eb;
+  outline-offset: 3px;
+  animation: plan-pulse 1.4s ease-in-out infinite;
+}
+
+.plan-machine__badge {
+  position: absolute;
+  top: -10px;
+  right: -12px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 9999px;
+  background: #0f172a;
+  color: #fff;
+  font:
+    600 10px/16px system-ui,
+    sans-serif;
+  text-align: center;
+}
+
+.plan-point {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  font:
+    700 11px/1 system-ui,
+    sans-serif;
+  color: #fff;
+  background: #64748b;
+  border: 1px solid #fff;
+}
+
+.plan-point--electrical_isolator,
+.plan-point--electrical_cabinet {
+  background: #ca8a04;
+}
+
+.plan-point--valve {
+  background: #2563eb;
+}
+
+.plan-point--fire_extinguisher {
+  background: #dc2626;
+}
+
+.plan-point--emergency_shower,
+.plan-point--first_aid,
+.plan-point--assembly_point {
+  background: #16a34a;
+}
+
+.plan-warehouse {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  background: #7c3aed;
+  color: #fff;
+  font:
+    700 12px/1 system-ui,
+    sans-serif;
+  border: 2px solid #fff;
+}
+
+@keyframes plan-pulse {
+  50% {
+    outline-color: rgb(37 99 235 / 0.25);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plan-machine--selected {
+    animation: none;
+  }
+}

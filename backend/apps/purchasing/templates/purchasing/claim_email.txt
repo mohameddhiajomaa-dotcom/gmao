@@ -1,0 +1,16 @@
+{% autoescape off %}Bonjour,
+
+Nous avons constaté une non-conformité sur votre livraison du bon de commande {{ order.code }}{% if order.supplier_order_ref %} (votre référence {{ order.supplier_order_ref }}){% endif %}.
+
+Réclamation : {{ nc.code }}
+Réception : {{ nc.receipt_line.receipt.code }} du {{ nc.receipt_line.receipt.received_at|date:"d/m/Y" }}{% if nc.receipt_line.receipt.delivery_note_ref %} (bon de livraison {{ nc.receipt_line.receipt.delivery_note_ref }}){% endif %}
+Article : {% if nc.receipt_line.purchase_order_line.item_id %}{{ nc.receipt_line.purchase_order_line.item.code }} {{ nc.receipt_line.purchase_order_line.item.name }}{% else %}{{ nc.receipt_line.purchase_order_line.description }}{% endif %}
+Quantité : {{ nc.quantity.normalize }}
+Motif : {{ nc.get_nc_type_display }}
+{{ nc.description }}
+
+Merci de nous indiquer la suite donnée (avoir, remplacement ou reprise de la marchandise).
+
+{{ order.buyer.full_name }}
+{{ order.organisation.name }} — {{ order.site.name }}
+{% endautoescape %}

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Étiquettes</title>
+<style>
+  /* Planche A4 de 24 étiquettes 70 × 37 mm (3 colonnes, 8 lignes), sans marge latérale. */
+  @page { size: A4; margin: 0.5mm 0; }
+  body { margin: 0; font-family: "DejaVu Sans", sans-serif; color: #111; }
+  table.sheet { border-collapse: collapse; table-layout: fixed; width: 210mm; }
+  table.sheet + table.sheet { break-before: page; }
+  /* 66 × 32,8 mm de contenu + 2 mm de marge intérieure de chaque côté ≈ 70 × 37 mm
+     (un peu moins en hauteur : 8 × 37 mm remplit exactement la hauteur utile). */
+  td.label { width: 66mm; height: 32.8mm; padding: 2mm; vertical-align: top; overflow: hidden; }
+  /* QR à gauche, texte à droite : deux colonnes (un bloc à côté d'une image flottante
+     serait repoussé sous elle par WeasyPrint). */
+  table.inner { border-collapse: collapse; width: 66mm; }
+  td.qr { width: 30mm; padding: 0 2mm 0 0; vertical-align: top; }
+  td.qr img { display: block; width: 30mm; height: 30mm; }
+  td.text { vertical-align: top; padding: 0; }
+  .code { font-weight: bold; font-size: 12pt; line-height: 1.2; margin-top: 1mm; }
+  .name { font-size: 8pt; line-height: 1.25; max-height: 2.5em; overflow: hidden; margin-top: 1mm; }
+  .place { font-size: 7pt; color: #444; margin-top: 1.5mm; }
+</style>
+</head>
+<body>
+{% for page in pages %}
+<table class="sheet">
+  {% for row in page %}
+  <tr>
+    {% for label in row %}
+    <td class="label">
+      <table class="inner"><tr>
+        <td class="qr"><img src="{{ label.qr }}" alt=""></td>
+        <td class="text">
+          <div class="code">{{ label.code }}</div>
+          <div class="name">{{ label.name }}</div>
+          <div class="place">{{ label.place }}</div>
+        </td>
+      </tr></table>
+    </td>
+    {% endfor %}
+  </tr>
+  {% endfor %}
+</table>
+{% endfor %}
+</body>
+</html>
