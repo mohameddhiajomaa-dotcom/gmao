@@ -1,0 +1,36 @@
+# SDD ledger — plan: docs/superpowers/plans/2026-11-09-phase1-lot7-1-indicateurs.md
+
+Exécution native demandée (« Lancer 7.1 », 2026-11-09) ; aucun commit (l'utilisateur commite lui-même) : pas de BASE git, les plages de commits sont remplacées par les commandes de test.
+Spec : docs/SPEC.md (§ 14, règles 2 et 3) ; conception 02 § 18–19, 03 § 6 et § 19, 04 § 3.3 et § 3.13.
+
+## Pré-analyse (interfaces partagées)
+
+| Tâches | Produit | Consommé | Constat |
+|---|---|---|---|
+| T1 → T2 | `Scope`, `scope.work_orders` (sans filtre de période) | `costs.*` (période par `cost_date`, OT non brouillons) | Pas de conflit : `work_orders` ne filtre pas la période, chaque calcul applique sa date. |
+| T1 → T2 | `scope.work_orders` avec `location` | règle 3 par ligne | Un OT a soit une machine soit un emplacement (lot 6.1) : le OU (machine installée dessous, ou OT posé dessous) ne compte jamais deux fois. |
+| T1, T2 → T3 | `metrics`, `top_assets`, `totals`, `by_month`, `breakdown`, `replacement_ratio` | `KpiViewSet` | Pas de conflit ; `site_ids` = `writable_sites(user, "work.view_workorder")` (nom trompeur : sites où l'utilisateur a le droit). |
+| T3 → T4, T5 | réponses typées | `kpis/api.ts` | Types régénérés après T3. |
+| T1 → T6 | définition de la défaillance (correctif clôturé avec codes) | historique du lot 6.2 | Les 36 correctifs de l'historique sont clôturés avec codes : le test du jeu a de la matière. |
+| Plan → lots 6.x | « OT posé sur l'emplacement » | `WorkOrder.location` | Rempli seulement quand l'OT n'a pas de machine (6.1). |
+Task 1: Ruling: une défaillance doit porter sur une machine ou un composant (un correctif posé sur un emplacement n'en est pas une) ; un OT sur une machine réformée n'en est pas une non plus — coût si faux : quelques correctifs d'emplacement absents du MTBF.
+Task 1: Ruling: fin d'un arrêt = fin saisie, sinon fin réelle de l'OT s'il est fini, sinon l'arrêt dure encore (jusqu'à la fin de la période, ramenée à maintenant) ; seuls les OT avec « arrêt de production » et non annulés retirent du temps de fonctionnement ; la perte de production de `metrics` porte sur ces mêmes OT (début d'arrêt dans la période) — coût si faux : une perte de production d'un OT annulé absente de la carte (elle reste dans les coûts par mois).
+Task 1: Ruling: le fuseau du périmètre vaut `TIME_ZONE` par défaut ; l'API passera celui de l'organisation — coût si faux : nul.
+Task 1: complete (tests: pytest apps/analytics → 14 passed ; RED vu : ModuleNotFoundError apps.analytics.services ; pytest → 744 passed ; ruff check + format OK)
+Task 2: Ruling: la valeur de remplacement est convertie en `Decimal` avant la division (objet non relu en base dans les tests) ; la suite complète est lancée une fois à la fin de la tâche 3 (la tâche 2 n'ajoute que `costs.py` et ses tests) — coût si faux : nul.
+Task 2: complete (tests: pytest apps/analytics → 27 passed, dont test_costs 13 ; RED vu : erreur de collecte (costs absent) puis TypeError sur le ratio ; ruff check + format OK)
+Task 3: Ruling: `to` est le dernier jour inclus (une saisie « du 1/1 au 31/1 » compte le 31) ; par défaut du 1er du mois il y a 11 mois à aujourd'hui ; dates à l'heure de l'organisation ; « Inconnu. » pour un site, un emplacement ou une machine non lisible (400, sans dire s'il existe) ; 403 si l'utilisateur ne lit les OT d'aucun site ; `limit` borné de 1 à 50 ; `by` inconnu = `line` ; montants en texte à 3 décimales, heures et ratios en nombres — coût si faux : un jour de décalage sur les bornes.
+Task 3: Ruling: `KpiViewSet` (ViewSet sans modèle) sans `pagination_class` sur les actions (refusé par DRF hors GenericViewSet) — coût si faux : nul.
+Task 3: complete (tests: pytest apps/analytics/tests/test_api.py → 12 passed ; RED vu : 404 sur /api/v1/kpis/summary/ ; pytest → 769 passed ; ruff check + format OK ; makemigrations --check : aucune ; spectacular --validate --fail-on-warn OK ; types frontend régénérés)
+Task 4: Ruling: Recharts 3.10.1 ; le graphique est `aria-hidden` et doublé d'un tableau « Coûts par mois » (lecteurs d'écran, tests) ; pourcentages et heures écrits avec une espace simple (« 98,0 % », « 97,7 h ») ; filtre « Fermés » de l'historique = OT clôturés ou annulés (nouveau paramètre `closed` de la liste, `open=false`) ; 50 OT au plus affichés avec le compte total ; onglets visibles avec `work.view_workorder` sur le site de l'actif, aussi pour un composant — coût si faux : nul.
+Task 4: complete (tests: npx vitest run src/features/assets/asset-kpis.test.tsx → 5/5 ; RED vu : 4 échecs (onglets absents) ; npm run test → 253/253 ; lint, typecheck, prettier OK)
+Task 5: Ruling: site par défaut = site choisi dans l'en-tête s'il est lisible, sinon le premier site où l'utilisateur lit les OT ; « Dates libres » ajouté aux préréglages (Du / Au) ; ligne et machine s'excluent ; la répartition passe de « Coûts par ligne » à « Coûts par machine » quand une ligne est choisie, et un clic sur une machine la choisit comme filtre ; la ligne « Hors ligne » n'est pas cliquable ; menu « Indicateurs » après « Ordres de travail » — coût si faux : nul.
+Task 5: complete (tests: npx vitest run src/features/kpis src/components/layout → verts ; RED vu : 4 échecs (page absente) ; npm run test → 258/258 ; lint, typecheck (après ajout de « /indicators » au type des liens du menu), prettier, build OK)
+Task 6: Ruling: `test_demo.py` passe sans compléter le jeu (SFX sur 12 mois : 21 à 23 défaillances, disponibilité 0,9993, PR-250, RS-03 et CP-01 en tête, 10 mois non nuls) ; c'est un test de vérification des données, sans phase rouge — coût si faux : nul.
+Task 6: complete (tests: pytest apps/analytics/tests/test_demo.py → 1 passed ; pytest → 770 passed ; ruff check + format --check, makemigrations --check, spectacular --fail-on-warn OK, schéma identique ; frontend : npm run test → 258/258, lint, typecheck, prettier, build OK ; docs : E34 (00-synthese), 02 § 18–19, 03 § 6 et § 19, 04 § 3.3 et § 3.13, README, CLAUDE.md ; pile : backend, worker et beat redémarrés)
+Task 6: essai de bout en bout (proxy Vite, `smoke71.py`) : SFX sur 12 mois civils (2025-12-01 → 2026-11-09) : 21 défaillances, MTBF 7 560 h, MTTR 5,3 h, disponibilité 0,9993, prise en charge des DI 6,5 h, coût 8 492,514, perte 34 824,906 ; 12 mois (9 non nuls) ; par ligne puis par machine de B-S1 (RS-03 en tête) ; somme des lignes = total du site ; top : PR-250 (5), RS-03 (4), CP-01 (4) ; PR-250 : MTBF 826,6 h, ratio 0,0007 ; demandeur 403 ; technicien sur SOU 400 `site` ; fin avant début 400 `to`. Rien n'est créé.
+Final review: self-review (no subagent tool — exécution native demandée, relecture par l'auteur) ; aucun défaut critique ou important retenu.
+Final: minor (deferred): la carte « Perte de production » (arrêts commencés dans la période, OT non annulés) peut différer de la somme de la colonne du tableau mensuel (date de coût, OT annulés compris).
+Final: minor (deferred): le filtre par emplacement ne retient que les machines non supprimées, alors que le total du site et la répartition par ligne comptent aussi les OT d'une machine supprimée.
+Final: minor (deferred): la limite de 36 mois compte l'écart entre mois : une période de 37 mois civils entiers passe.
+Final: minor (deferred): la fiche d'une machine réformée affiche des indicateurs vides (ses défaillances passées sont exclues par définition).

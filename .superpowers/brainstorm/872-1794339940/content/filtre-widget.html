@@ -1,0 +1,83 @@
+<h2>Accueil : un bouton « Filtre » sur chaque indicateur</h2>
+<p class="subtitle">Ce que j'ai compris jusqu'ici, sur l'exemple « Indicateurs du site ». Les champs du filtre sont mes suppositions.</p>
+
+<div class="split">
+  <div class="mockup">
+    <div class="mockup-header">Aujourd'hui</div>
+    <div class="mockup-body">
+      <div style="border:1px solid #ccc;border-radius:8px;padding:12px">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <strong>Indicateurs du site</strong>
+          <span style="font-size:13px;color:#2563eb">Voir tout ›</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;font-size:13px">
+          <div>Disponibilité du mois<br><b>96,4 %</b></div>
+          <div>MTBF du mois<br><b>212 h</b></div>
+          <div>MTTR du mois<br><b>3,1 h</b></div>
+          <div>Perte de production<br><b>4 820 TND</b></div>
+        </div>
+        <p style="font-size:12px;color:#888;margin-top:8px">Calculé sur tous tes sites, mois en cours : impossible de changer.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="mockup">
+    <div class="mockup-header">Avec le filtre</div>
+    <div class="mockup-body">
+      <div style="border:1px solid #ccc;border-radius:8px;padding:12px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <strong>Indicateurs — Sfax · Presses · 3 derniers mois</strong>
+          <span style="white-space:nowrap">
+            <button class="mock-button" style="padding:2px 8px;font-size:12px">⚲ Filtre (3)</button>
+            <span style="font-size:13px;color:#2563eb;margin-left:6px">Voir tout ›</span>
+          </span>
+        </div>
+        <div style="border:1px solid #2563eb;border-radius:6px;padding:10px;margin-top:10px;font-size:13px;background:#f5f8ff">
+          <div style="display:grid;grid-template-columns:110px 1fr;gap:6px;align-items:center">
+            <span>Site</span><select class="mock-input"><option>Usine de Sfax</option></select>
+            <span>Famille</span><select class="mock-input"><option>Presses</option></select>
+            <span>Machine</span><select class="mock-input"><option>Toutes</option></select>
+            <span>Période</span><select class="mock-input"><option>3 derniers mois</option></select>
+          </div>
+          <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">
+            <button class="mock-button" style="font-size:12px">Appliquer</button>
+            <button class="mock-button" style="font-size:12px;background:#fff;color:#333;border:1px solid #ccc">Réinitialiser</button>
+            <button class="mock-button" style="font-size:12px;background:#fff;color:#2563eb;border:1px solid #2563eb">Enregistrer cette vue</button>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;font-size:13px">
+          <div>Disponibilité (3 mois)<br><b>93,8 %</b></div>
+          <div>MTBF (3 mois)<br><b>148 h</b></div>
+          <div>MTTR (3 mois)<br><b>4,6 h</b></div>
+          <div>Perte de production (3 mois)<br><b>12 300 TND</b></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h3 style="margin-top:28px">Et « Enregistrer cette vue », ça marche comment ?</h3>
+<p class="subtitle">Clique sur celle qui ressemble le plus à ce que tu imagines.</p>
+<div class="options">
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>Le widget garde son filtre</h3>
+      <p>Enregistrer = le widget reste filtré (Sfax · Presses · 3 mois) à chaque connexion, jusqu'à ce que tu le changes.</p>
+    </div>
+  </div>
+  <div class="option" data-choice="b" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>Des vues nommées, à choisir dans le widget</h3>
+      <p>Tu enregistres « Presses Sfax », « Sousse 12 mois »… et tu passes de l'une à l'autre par une liste dans l'en-tête du widget.</p>
+    </div>
+  </div>
+  <div class="option" data-choice="c" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>Une nouvelle carte sur l'accueil</h3>
+      <p>Enregistrer ajoute une copie du widget avec ce filtre : tu peux avoir « Indicateurs — Sfax » et « Indicateurs — Sousse » côte à côte.</p>
+    </div>
+  </div>
+</div>

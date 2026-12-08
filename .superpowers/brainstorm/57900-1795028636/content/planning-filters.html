@@ -1,0 +1,131 @@
+<h2>Filtres du Planning : trois façons de faire</h2>
+<p class="subtitle">La disposition en 3 onglets est retenue. Les filtres valent pour les trois onglets. Choisis la façon de filtrer (tu peux en cocher deux si tu veux les combiner).</p>
+
+<style>
+  .pl { font-family: system-ui, sans-serif; font-size: 12px; color: #1f2937; background: #fff; border-radius: 10px; padding: 12px; }
+  .pl * { box-sizing: border-box; }
+  .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .chip { border: 1px solid #d1d5db; border-radius: 999px; padding: 3px 10px; background: #fff; white-space: nowrap; }
+  .chip.on { background: #eef2ff; border-color: #6366f1; color: #3730a3; font-weight: 600; }
+  .chip.preset { border-style: dashed; }
+  .chip.preset.on { border-style: solid; background: #1f2937; color: #fff; border-color: #1f2937; }
+  .x { margin-left: 4px; opacity: .6; }
+  .search { flex: 1; min-width: 180px; border: 1px solid #d1d5db; border-radius: 8px; padding: 5px 10px; color: #6b7280; background: #fff; }
+  .muted { color: #6b7280; }
+  .pop { width: 330px; border: 1px solid #d1d5db; border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.12); background: #fff; margin-top: 6px; }
+  .pop .tabsv { display: flex; gap: 0; border-bottom: 1px solid #e5e7eb; font-size: 11px; }
+  .pop .tabsv div { padding: 6px 8px; color: #6b7280; }
+  .pop .tabsv .on { color: #111827; font-weight: 600; border-bottom: 2px solid #6366f1; }
+  .ck { display: flex; justify-content: space-between; padding: 3px 10px; }
+  .ck .n { color: #9ca3af; }
+  .btns { display: flex; justify-content: space-between; padding: 8px 10px; border-top: 1px solid #e5e7eb; }
+  .btn { border: 1px solid #d1d5db; border-radius: 6px; padding: 3px 10px; }
+  .btn.p { background: #4f46e5; color: #fff; border-color: #4f46e5; }
+  .facet { border-bottom: 1px solid #f3f4f6; padding: 6px 0; }
+  .facet b { display: block; margin-bottom: 3px; }
+  .bar { height: 6px; background: #e5e7eb; border-radius: 3px; display: inline-block; vertical-align: middle; }
+  .tok { background: #eef2ff; color: #3730a3; border-radius: 4px; padding: 1px 6px; font-weight: 600; }
+  .sugg { border: 1px solid #d1d5db; border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.12); margin-top: 4px; max-width: 420px; }
+  .sugg div { padding: 4px 10px; }
+  .sugg .hi { background: #eef2ff; }
+  .result { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 6px; padding: 5px 8px; margin-top: 8px; }
+  .seg { display: inline-flex; border: 1px solid #d1d5db; border-radius: 6px; overflow: hidden; }
+  .seg div { padding: 2px 8px; border-right: 1px solid #d1d5db; } .seg div:last-child { border-right: 0; }
+  .seg .on { background: #1f2937; color: #fff; }
+</style>
+
+<div class="options" data-multiselect>
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>Filtres rapides + pastilles détaillées</h3>
+      <p>Une ligne de filtres prêts à l'emploi en un clic (« Mon équipe », « Préventifs de la semaine », « Surchargés », « Urgences P1 »…). En dessous, les pastilles par champ ; chacune ouvre la petite fenêtre de l'accueil (cases à cocher avec recherche et nombre de résultats). Vues enregistrées et vue par défaut.</p>
+    </div>
+  </div>
+  <div class="option" data-choice="b" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>Panneau latéral de filtres (comme un site marchand)</h3>
+      <p>Un volet à gauche, repliable, avec tous les champs ouverts et le nombre de résultats à côté de chaque valeur, plus une barre de charge par équipe. On voit tout d'un coup d'œil, mais il prend de la largeur au Gantt.</p>
+    </div>
+  </div>
+  <div class="option" data-choice="c" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>Recherche intelligente</h3>
+      <p>Une seule zone : on tape « méca », « P3 », « préventif », « Sami »… et elle propose le bon filtre (équipe, machine, type, personne). Chaque choix devient une étiquette. Très rapide au clavier, moins visible pour qui découvre.</p>
+    </div>
+  </div>
+</div>
+
+<h3 style="margin-top:22px">A — filtres rapides + pastilles</h3>
+<div class="pl">
+  <div class="row" style="margin-bottom:6px">
+    <span class="muted">Rapides :</span>
+    <div class="chip preset on">Mon équipe</div>
+    <div class="chip preset">Préventifs de la semaine</div>
+    <div class="chip preset">Hors semaine d'échéance</div>
+    <div class="chip preset">Surchargés</div>
+    <div class="chip preset">Urgences P1</div>
+    <div class="chip preset">Personnes libres</div>
+  </div>
+  <div class="row">
+    <div class="search">🔍 Chercher…</div>
+    <div class="chip on">Équipe : Méca A <span class="x">✕</span></div>
+    <div class="chip on">Type : Préventif, Correctif <span class="x">✕</span></div>
+    <div class="chip">Personne ▾</div>
+    <div class="chip">Métier ▾</div>
+    <div class="chip">Poste ▾</div>
+    <div class="chip">Machine / zone ▾</div>
+    <div class="chip">Priorité ▾</div>
+    <div class="chip">Statut ▾</div>
+    <div class="chip">★ Vues ▾</div>
+    <span class="muted" style="text-decoration:underline">Tout effacer</span>
+  </div>
+  <div style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap">
+    <div class="pop">
+      <div class="tabsv"><div>Équipe</div><div>Personne</div><div class="on">Métier</div><div>Poste</div><div>Machine</div><div>Priorité</div></div>
+      <div style="padding:8px 10px"><div class="search" style="min-width:0">🔍 Chercher un métier</div></div>
+      <div class="ck"><span>☑ Mécanicien</span><span class="n">18 OT · 6 pers.</span></div>
+      <div class="ck"><span>☑ Électricien</span><span class="n">9 OT · 4 pers.</span></div>
+      <div class="ck"><span>☐ Automaticien</span><span class="n">4 OT · 2 pers.</span></div>
+      <div class="ck"><span>☐ Frigoriste</span><span class="n">1 OT · 1 pers.</span></div>
+      <div style="padding:4px 10px" class="muted">Choisi : Mécanicien, Électricien</div>
+      <div class="btns"><span class="btn">Effacer</span><span class="btn p">Confirmer</span></div>
+    </div>
+    <div style="flex:1;min-width:220px">
+      <div class="result">Résultat : <b>11 personnes · 27 OT · 3 surcharges</b></div>
+      <div class="result">Les OT hors filtre : <div class="seg"><div class="on">masqués</div><div>grisés</div></div></div>
+      <div class="result">★ Enregistrer cette vue : « Méca A — préventifs » · ☐ vue par défaut à l'ouverture</div>
+      <div class="result muted">Raccourci : touche « / » pour chercher · le filtre est gardé quand on change d'onglet et dans l'adresse de la page (lien partageable)</div>
+    </div>
+  </div>
+</div>
+
+<h3 style="margin-top:26px">B — panneau latéral</h3>
+<div class="pl" style="display:grid;grid-template-columns:200px 1fr;gap:10px">
+  <div style="border-right:1px solid #e5e7eb;padding-right:8px">
+    <div class="row" style="justify-content:space-between"><b>Filtres</b><span class="muted">« replier</span></div>
+    <div class="facet"><b>Équipe</b>
+      ☑ Méca A <span class="muted">6</span> <span class="bar" style="width:40px"><span style="display:block;height:6px;width:75%;background:#f59e0b;border-radius:3px"></span></span><br>
+      ☐ Méca B <span class="muted">5</span> <span class="bar" style="width:40px"><span style="display:block;height:6px;width:55%;background:#22c55e;border-radius:3px"></span></span><br>
+      ☐ Élec <span class="muted">4</span> <span class="bar" style="width:40px"><span style="display:block;height:6px;width:92%;background:#ef4444;border-radius:3px"></span></span>
+    </div>
+    <div class="facet"><b>Type d'OT</b>☑ Préventif <span class="muted">21</span><br>☑ Correctif <span class="muted">6</span><br>☐ Amélioratif <span class="muted">2</span></div>
+    <div class="facet"><b>Métier</b>☐ Mécanicien <span class="muted">18</span><br>☐ Électricien <span class="muted">9</span><br><span class="muted">+ 2 autres</span></div>
+    <div class="facet"><b>Poste</b>☐ M 06–14 ☐ AM 14–22 ☐ N 22–06</div>
+    <div class="facet"><b>Charge</b>☐ Surchargés ☐ Libres</div>
+  </div>
+  <div><div class="result">Le Gantt occupe la place restante (≈ 200 px de moins).</div></div>
+</div>
+
+<h3 style="margin-top:26px">C — recherche intelligente</h3>
+<div class="pl">
+  <div class="search" style="color:#111827">🔍 <span class="tok">Équipe : Méca A ✕</span> <span class="tok">Type : Préventif ✕</span> p3|</div>
+  <div class="sugg">
+    <div class="muted">Suggestions pour « p3 »</div>
+    <div class="hi">🏭 Machine : <b>P3</b> Presse hydraulique 250 t</div>
+    <div>📋 OT : OT-0412 Graissage <b>P3</b></div>
+    <div>📍 Zone : Atelier presses (P1 → <b>P3</b>)</div>
+  </div>
+</div>

@@ -1,0 +1,40 @@
+# SDD ledger — plan: docs/superpowers/plans/2026-11-10-phase2a-lot11-2-inventaires.md
+
+Exécution native demandée (« lancer le plan11.2 », 2026-11-15) ; aucun commit ni dépôt git : les plages de commits sont remplacées par les commandes de test. Les scripts `task-start` / `task-done` exigent git : registre tenu à la main, comme aux lots précédents.
+Spec : docs/SPEC.md § 10.3, 10.6 ; conception 02 § 13, 04 § 3.9, 01 § 3.1.
+
+## Pré-analyse (interfaces partagées)
+
+| Tâches | Produit | Consommé | Constat |
+|---|---|---|---|
+| lot 11.1 → T1 | `classification.effective_count_days(item)`, `ItemClassification.importance/segment/fsn` | lignes dues, sélection à la demande | Signatures présentes (services/classification.py:550). |
+| lot 8 → T1 | `stock.adjust(item, warehouse, delta, *, user, comment, lot, performed_at)` | ajustement d'inventaire | `allow_reserved` à ajouter ; `_allocate` refuse un lot périmé : à contourner pour l'inventaire (voir Ruling T1). |
+| T1 → T2 | `StockCount`, `StockCountLine`, `create_count`, `due_lines`, `select_lines` | comptage, validation, API | Pas de conflit. |
+| T2 → T3 | API `/stock-counts/`, `/stock/count-due/` | écrans | Pas de conflit. |
+| T1/T2 → T4 | services | jeu de démonstration | Pas de conflit. |
+Task 1: Ruling: une sélection à la demande sans aucun critère est refusée (`empty_selection`), en plus de `nothing_to_count` — l'annuel couvre déjà « tout le magasin » ; une sélection vide serait « trop large » (Review Focus) — coût si faux : une condition.
+Task 1: Ruling: article suivi par lot sans aucun lot en stock → une ligne sans lot (le comptage confirme le stock vide ; une quantité > 0 sur cette ligne sera refusée en tâche 2, `lot_required`) — sinon la ligne resterait « due » pour toujours — coût si faux : un cas limite.
+Task 1: Ruling: le manque d'inventaire (`adjust(..., allow_reserved=True)`) peut porter sur un lot périmé (`_allocate(allow_expired=True)`) — un lot périmé compté en moins doit pouvoir être ajusté ; test ajouté `test_inventory_adjustment_on_an_expired_lot` — coût si faux : un paramètre interne.
+Task 1: Ruling: « dû » = âge du dernier comptage ≥ fréquence (dû le jour de l'échéance) ; ordre : jamais comptés d'abord, puis le plus grand retard, puis le code — coût si faux : `due_lines`.
+Task 1: Ruling: verrou du magasin (`select_for_update`) à la création d'un inventaire et contrainte unique « un annuel ouvert par magasin » en base — invariant « une ligne dans un seul inventaire ouvert » sous accès concurrent — coût si faux : aucun.
+Task 1: complete (pas de commit ; tests: pytest apps/inventory/tests/test_counts.py → 15 passed (RED observé : ImportError counts) ; suite complète → 1115 passed ; ruff OK ; makemigrations --check : aucune)
+Task 2: Ruling: champs masqués = `null` (et non absents) pour qui ne peut pas valider : `expected_qty`, `variance`, `variance_value` des lignes, `variance_lines`, `variance_value` de la liste — schéma stable pour les types TypeScript ; l'information ne sort pas — coût si faux : aucun.
+Task 2: Ruling: saisie refusée sur un inventaire « Compté » (`already_counted` : il faut « Recompter ») et sur un inventaire clos (`closed`) ; « Recompter » possible en cours ou compté ; « Annuler » avec le droit de compter ou de valider, sur un inventaire ouvert — Review Focus « validé ne change plus » — coût si faux : une garde.
+Task 2: Ruling: `/stock/count-due/` renvoie une ligne par magasin lisible (A, B, C, non classés, total), filtre `warehouse` facultatif, lu avec `view_stockcount` ; action de `StockViewSet` — la page montre « à compter par classe et par magasin » — coût si faux : forme de la réponse.
+Task 2: Ruling: test ajouté `test_other_site_count_is_hidden` (404 hors site, magasin d'un autre site refusé à la création) et `test_negative_count_is_refused`, `test_lot_line_without_lot_accepts_only_zero`, `test_cancel_frees_the_lines` — règle 18 et rulings T1 — coût si faux : aucun.
+Task 2: complete (pas de commit ; tests: pytest apps/inventory/tests/test_counts.py apps/inventory/tests/test_counts_api.py → 34 passed (RED observé : AttributeError record, 404 sur les routes) ; suite complète → 1134 passed ; ruff OK ; makemigrations --check : aucune ; spectacular --fail-on-warn --validate OK)
+Task 3: Ruling: client des inventaires dans `features/stock/counts-api.ts` (comme `classification-api.ts`) au lieu de `api.ts` — fichier déjà long — coût si faux : un déplacement.
+Task 3: Ruling: l'onglet Stock de l'article a besoin de dates que l'API ne donnait pas : `ItemStock` expose `last_counted_on` et `next_count_on` (dernier comptage + fréquence choisie ou proposée), test backend `test_stock_line_shows_last_and_next_count` (RED KeyError → GREEN) et test frontend « dernier et prochain comptage » (RED → GREEN) — coût si faux : deux champs en lecture.
+Task 3: Ruling: `/stock/count-due/` sans pagination (`pagination_class=None`) : le schéma la décrivait paginée, ce qui cassait les types — coût si faux : aucun.
+Task 3: Ruling: dialogue de lancement : une famille et un emplacement au choix (l'API accepte des listes), plusieurs articles, classes et FSN en cases, segments en texte ; aperçu recalculé automatiquement à chaque changement (pas de bouton « Aperçu ») ; « Lancer » actif seulement avec un aperçu non vide — coût si faux : ergonomie.
+Task 3: Ruling: scan sur la feuille : article (id), emplacement (code de l'emplacement par défaut de la ligne) ou lot (id) ; les lignes trouvées remontent en tête et la première reçoit le focus ; code absent → message « ne fait pas partie de cet inventaire » — coût si faux : aucun.
+Task 3: complete (pas de commit ; tests: vitest src/features/stock/counts.test.tsx → 6 passed (RED observé : 6 échecs, routes absentes) ; classification.test.tsx → 8 passed ; npm run test → 337 passed ; lint, typecheck, format:check, build OK ; backend test_counts_api.py → 9 passed ; spectacular OK)
+Task 4: Ruling: l'inventaire tournant validé du jeu est daté du jour du jeu, pas « il y a un mois » — ses ajustements sont de vrais mouvements ; un mouvement antidaté casserait l'ordre des soldes du grand livre — coût si faux : une date de démonstration.
+Task 4: Ruling: `seed_counts` enregistré dans `purchasing/apps.py`, juste après `seed_classification` (même raison d'ordre que le lot 11.1 : les seeders d'`inventory` passent avant les achats) — coût si faux : aucun.
+Task 4: complete (pas de commit ; tests: pytest apps/inventory/tests/test_seed_counts.py → 1 passed (RED observé : ModuleNotFoundError seed_counts) ; migrate, seed_demo deux fois (résumé identique : « inventaires : 4 (1 validé, 1 en cours, 2 en brouillon) ») ; restart backend worker beat ; essai par Vite 22/22 (une attente du script corrigée : la magasinière de Sfax voit 3 inventaires du jeu, pas l'annuel de Sousse — règle 18))
+Final review: self-review (pas de sous-agent : préférence de l'utilisateur, relecture globale par l'auteur) — Review Focus vérifié point par point : aveugle (liste, détail, réponse de saisie, historique sans lignes), mouvement après saisie, physique sous le réservé, sélection vide, double validation et validation par le magasinier ; aucun défaut critique ou important.
+Final: Ruling: « à l'aveugle » porte sur l'inventaire (liste, feuille, réponses) ; la page Stock reste lisible par le magasinier (matrice : stock « Tout ») — masquer le stock pendant un comptage gênerait les sorties à chaud — coût si faux : un magasinier peut consulter le solde avant de compter.
+Final: minor (deferred): la valeur d'un écart affichée au comptage suit le CUMP de la ligne ; une ligne jamais entrée (CUMP 0) affiche 0 alors que l'ajustement positif prendra le coût de référence.
+Final: minor (deferred): un article passé « non stocké » ou supprimé entre la création et la validation bloque la validation (tout ou rien) ; il faut alors recompter à 0 ou annuler.
+Final: minor (deferred): la saisie verrouille l'inventaire entier (sérialise plusieurs compteurs simultanés sur le même inventaire).
+Final: suite → 1136 passed in 567.40s ; ruff format/check, makemigrations --check, spectacular (schéma identique) OK ; frontend 337 passed, lint, typecheck, format:check, build OK.

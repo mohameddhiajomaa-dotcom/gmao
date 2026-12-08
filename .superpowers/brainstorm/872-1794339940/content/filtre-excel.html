@@ -1,0 +1,78 @@
+<h2>Filtre comme dans Excel, et la vue entière enregistrée</h2>
+<p class="subtitle">Version 2 d'après ta réponse. Les champs et les valeurs sont des exemples tirés de la démo.</p>
+
+<div class="mockup">
+  <div class="mockup-header">Accueil</div>
+  <div class="mockup-body">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;border-bottom:1px solid #ddd;padding-bottom:10px">
+      <h3 style="margin:0">Bonjour Nadia</h3>
+      <div style="display:flex;gap:6px;align-items:center;font-size:13px;flex-wrap:wrap">
+        <span>Vue :</span>
+        <select class="mock-input" style="width:auto"><option>Presses Sfax (enregistrée)</option><option>Vue par défaut</option><option>Direction — 12 mois</option></select>
+        <button class="mock-button" style="font-size:12px">Enregistrer la vue</button>
+        <button class="mock-button" style="font-size:12px;background:#fff;color:#333;border:1px solid #ccc">Enregistrer sous…</button>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px">
+      <!-- Widget avec le filtre ouvert -->
+      <div style="border:1px solid #ccc;border-radius:8px;padding:12px;position:relative">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <strong>Indicateurs — Sfax · Presses · 3 derniers mois</strong>
+          <span style="white-space:nowrap">
+            <button class="mock-button" style="padding:2px 8px;font-size:12px">▼ Filtre</button>
+            <span style="font-size:13px;color:#2563eb;margin-left:6px">Voir tout ›</span>
+          </span>
+        </div>
+        <div style="position:relative">
+          <div style="position:absolute;right:60px;top:6px;width:260px;border:1px solid #999;border-radius:4px;background:#fff;box-shadow:0 4px 12px rgba(0,0,0,.2);font-size:13px;z-index:2">
+            <div style="padding:6px 10px;border-bottom:1px solid #eee"><b>Site</b> ▸ (1 sur 2)</div>
+            <div style="padding:6px 10px;background:#eef3ff;border-bottom:1px solid #eee"><b>Famille de machines</b> ▾</div>
+            <div style="padding:8px 10px">
+              <input class="mock-input" placeholder="Rechercher" style="width:100%;margin-bottom:6px">
+              <div style="max-height:140px;overflow:auto;line-height:1.9">
+                <label><input type="checkbox"> (Tout sélectionner)</label><br>
+                <label><input type="checkbox" checked> Presses</label><br>
+                <label><input type="checkbox"> Fours</label><br>
+                <label><input type="checkbox"> Compresseurs</label><br>
+                <label><input type="checkbox"> Robots</label><br>
+                <label><input type="checkbox"> Convoyeurs</label>
+              </div>
+            </div>
+            <div style="padding:6px 10px;border-top:1px solid #eee"><b>Machine</b> ▸ (toutes)</div>
+            <div style="padding:6px 10px;border-top:1px solid #eee"><b>Période</b> ▸ (3 derniers mois)</div>
+            <div style="padding:8px 10px;border-top:1px solid #eee;display:flex;gap:6px;justify-content:flex-end">
+              <button class="mock-button" style="font-size:12px;background:#fff;color:#333;border:1px solid #ccc">Effacer</button>
+              <button class="mock-button" style="font-size:12px">OK</button>
+            </div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;font-size:13px;opacity:.35">
+          <div>Disponibilité (3 mois)<br><b>93,8 %</b></div>
+          <div>MTBF (3 mois)<br><b>148 h</b></div>
+          <div>MTTR (3 mois)<br><b>4,6 h</b></div>
+          <div>Perte de production (3 mois)<br><b>12 300 TND</b></div>
+          <div style="height:120px"></div>
+        </div>
+      </div>
+
+      <!-- Autre widget, avec son propre filtre -->
+      <div style="border:1px solid #ccc;border-radius:8px;padding:12px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <strong>Coûts — Sousse · mois précédent</strong>
+          <span style="white-space:nowrap">
+            <button class="mock-button" style="padding:2px 8px;font-size:12px">▼ Filtre</button>
+            <span style="font-size:13px;color:#2563eb;margin-left:6px">Voir tout ›</span>
+          </span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;font-size:13px">
+          <div>Main d'œuvre<br><b>6 140 TND</b></div>
+          <div>Pièces<br><b>3 905 TND</b></div>
+          <div>Sous-traitance<br><b>1 200 TND</b></div>
+          <div>Total (mois précédent)<br><b>11 245 TND</b></div>
+        </div>
+      </div>
+    </div>
+    <p style="font-size:12px;color:#666;margin-top:12px">Chaque carte a son propre filtre ; « Enregistrer la vue » garde toute la page : les filtres de toutes les cartes (et leur ordre).</p>
+  </div>
+</div>

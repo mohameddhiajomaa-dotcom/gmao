@@ -1,0 +1,17 @@
+QRY|200|205|1343|/api/v1/work-orders/|page_size=25
+QRY|200|783|708|/api/v1/work-orders/|page_size=100
+QRY|200|4|47|/api/v1/work-requests/|page_size=50
+QRY|200|28|71|/api/v1/employees/|page_size=100
+QRY|200|65|149|/api/v1/assets/|page_size=100
+QRY|200|5|33|/api/v1/items/|page_size=100
+QRY|200|14|47|/api/v1/purchase-orders/|page_size=50
+QRY|200|34|50|/api/v1/purchase-requests/|page_size=50
+QRY|404|0|21|/api/v1/stock-lines/|page_size=100
+QRY|200|82|98|/api/v1/pm-plans/|page_size=100
+QRY|200|283|310|/api/v1/pm-plans/forecast/|
+QRY|200|536|619|/api/v1/supplier-rankings/|
+QRY|200|4|8|/api/v1/planning/backlog/|site=01a1b7f2-4aaf-7589-98eb-dca8dc93c35a
+QRY|200|79|75|/api/v1/planning/events/|site=01a1b7f2-4aaf-7589-98eb-dca8dc93c35a&from=2026-11-16&to=2026-11-22
+QRY|200|81|76|/api/v1/planning/load-capacity/|site=01a1b7f2-4aaf-7589-98eb-dca8dc93c35a&from=2026-11-16&weeks=4
+QRY|200|115|111|/api/v1/planning/candidates/|work_order=01a1e91f-fe24-77f4-a5a4-961cb265919a&start=2026-11-24T08:00:00%2B01:00&end=2026-11-24T10:00:00%2B01:00
+QRY|200|66|59|/api/v1/dashboard/|

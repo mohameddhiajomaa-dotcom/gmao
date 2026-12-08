@@ -1,0 +1,83 @@
+<h2>Le filtre en trois temps</h2>
+<p class="subtitle">Version 3 : une petite fenêtre carrée sous le bouton, les choix possibles, « Confirmer » en bas, puis le nouvel indicateur.</p>
+
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:start">
+
+  <!-- 1. Avant -->
+  <div class="mockup">
+    <div class="mockup-header">1. Tu cliques sur « Filtre »</div>
+    <div class="mockup-body">
+      <div style="border:1px solid #ccc;border-radius:8px;padding:12px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+          <strong style="font-size:14px">Indicateurs du site</strong>
+          <span style="white-space:nowrap">
+            <button class="mock-button" style="padding:2px 8px;font-size:12px;outline:3px solid #f59e0b">▼ Filtre</button>
+            <span style="font-size:12px;color:#2563eb;margin-left:4px">Voir tout ›</span>
+          </span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;font-size:12px">
+          <div>Disponibilité du mois<br><b>96,4 %</b></div>
+          <div>MTBF du mois<br><b>212 h</b></div>
+          <div>MTTR du mois<br><b>3,1 h</b></div>
+          <div>Perte de production du mois<br><b>4 820 TND</b></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. La petite fenêtre -->
+  <div class="mockup">
+    <div class="mockup-header">2. La petite fenêtre s'ouvre</div>
+    <div class="mockup-body">
+      <div style="width:250px;margin:auto;border:1px solid #bbb;border-radius:8px;background:#fff;box-shadow:0 6px 18px rgba(0,0,0,.18);font-size:12px">
+        <div style="display:flex;border-bottom:1px solid #eee">
+          <span style="flex:1;text-align:center;padding:6px 0">Site</span>
+          <span style="flex:1;text-align:center;padding:6px 0;border-bottom:2px solid #2563eb;font-weight:600">Famille</span>
+          <span style="flex:1;text-align:center;padding:6px 0">Machine</span>
+          <span style="flex:1;text-align:center;padding:6px 0">Période</span>
+        </div>
+        <div style="padding:8px 10px">
+          <input class="mock-input" placeholder="Rechercher" style="width:100%;font-size:12px;margin-bottom:6px">
+          <div style="line-height:1.9">
+            <label><input type="checkbox"> (Tout sélectionner)</label><br>
+            <label><input type="checkbox" checked> Presses</label><br>
+            <label><input type="checkbox"> Fours</label><br>
+            <label><input type="checkbox"> Compresseurs</label><br>
+            <label><input type="checkbox"> Robots</label>
+          </div>
+        </div>
+        <div style="padding:6px 10px;border-top:1px solid #eee;color:#555">
+          Choisi : <b>Sfax</b> · <b>Presses</b> · <b>3 derniers mois</b>
+        </div>
+        <div style="padding:8px 10px;border-top:1px solid #eee;display:flex;justify-content:space-between">
+          <button class="mock-button" style="font-size:12px;background:#fff;color:#333;border:1px solid #ccc">Effacer</button>
+          <button class="mock-button" style="font-size:12px">Confirmer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Après -->
+  <div class="mockup">
+    <div class="mockup-header">3. Le nouvel indicateur</div>
+    <div class="mockup-body">
+      <div style="border:1px solid #ccc;border-radius:8px;padding:12px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+          <strong style="font-size:14px">Indicateurs — Sfax · Presses · 3 derniers mois</strong>
+          <span style="white-space:nowrap">
+            <button class="mock-button" style="padding:2px 8px;font-size:12px">▼ Filtre (3)</button>
+            <span style="font-size:12px;color:#2563eb;margin-left:4px">Voir tout ›</span>
+          </span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;font-size:12px">
+          <div>Disponibilité (3 mois)<br><b>93,8 %</b></div>
+          <div>MTBF (3 mois)<br><b>148 h</b></div>
+          <div>MTTR (3 mois)<br><b>4,6 h</b></div>
+          <div>Perte de production (3 mois)<br><b>12 300 TND</b></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<p style="font-size:13px;color:#555;margin-top:18px">Dans la fenêtre, les onglets du haut changent la liste ; tes choix sur chaque onglet sont gardés et résumés en bas (« Choisi : … ») ; rien n'est recalculé avant « Confirmer ». Pour « Période », la liste serait : mois en cours, mois précédent, 3 derniers mois, 12 derniers mois, année en cours, dates choisies.</p>

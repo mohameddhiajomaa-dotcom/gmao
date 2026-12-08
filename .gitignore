@@ -20,5 +20,8 @@ frontend/coverage/
 *.swp
 Thumbs.db
 .DS_Store
-# Outils de suivi d’exécution
-.superpowers/
+# Outils de suivi d’exécution : registres versionnés, sauf journaux, copies et état local
+.superpowers/**/*.log
+.superpowers/**/schema.before.yml
+.superpowers/brainstorm/.last-*
+.superpowers/brainstorm/*/state/

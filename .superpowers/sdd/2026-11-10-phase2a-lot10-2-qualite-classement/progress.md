@@ -1,0 +1,42 @@
+# SDD ledger — plan: docs/superpowers/plans/2026-11-10-phase2a-lot10-2-qualite-classement.md
+
+Exécution native demandée (« Lot 10.2 », 2026-11-10, qui valide aussi le lot 10.1) ; aucun commit : les plages de commits sont remplacées par les commandes de test.
+Spec : docs/SPEC.md § 11.7 ; conception 02 § 14.2–14.3, 04 § 3.10, 01 § 3 (matrice), 00 § 5.3.
+
+## Pré-analyse (interfaces partagées)
+
+| Tâches | Produit | Consommé | Constat |
+|---|---|---|---|
+| 10.1 → T1 | `ReceiptLine`, `initial_promised_on`, `confirmed_at`, `OrderFollowUp`, `selectors.tracked_lines`, `PriceHistory` | indicateurs | Pas de conflit. Les achats directs historiques (lignes vers un OT, sans condition d'achat) comptent pour la ponctualité et la conformité du fournisseur, pas pour le prix ni le délai d'un article. |
+| T1 → T3 | `quality.supplier_rates(org, start, end)` | `rank_item`, `rank_suppliers` | Pas de conflit. |
+| T2 → T3 | `ahp.current(org)` (poids) | sommes pondérées | Pas de conflit. |
+| T1 → T4, T2/T3 → T5 | API qualité, pondération, classements | écrans | Types régénérés à chaque tâche frontend. |
+| lot 9 → T3 | `conditions.save_supplier_item` (rang 1 décale l'ancien) | `make-main/` | Droit `change_supplieritem` avec un rôle sur tous les sites (ruling du lot 9). |
+| T6 → seed 10.1 | profils fournisseurs, historique | cas « principal ≠ meilleur », « sans historique » | À vérifier sur le jeu ; ajuster les profils au besoin (prévu par le plan). |
+
+## Exécution
+
+Task 1: Ruling: taux renvoyés en nombres de 0 à 1 (4 décimales), quantités en décimaux ; ponctualité d'un BC en quantités, d'un fournisseur en lignes de réception (comme le plan) ; respect des prix et reports mesurés sur les BC **envoyés** dans la période ; un BC envoyé depuis moins de 2 jours ouvrés et pas encore confirmé n'entre pas dans le taux de confirmation ; série mensuelle = 12 mois finissant au mois de `to` ; historique d'un article : lignes paginées + synthèse par fournisseur, retard d'une ligne non reçue d'un BC en cours = aujourd'hui − date de référence, coût moyen pondéré par les quantités commandées ; évaluation d'un fournisseur et historique d'un article : droit de lire les BC sur au moins un site, données limitées aux sites lisibles — coût si faux : nul.
+Task 1: complete (tests: test_quality → 14 passed (RED vu : ImportError) ; suite complète avec les tâches 2 et 3 → 1027 passed)
+Task 2: incident : la première suite complète de la tâche 1 a donné 475 échecs parce que les droits de la pondération (`view_supplierscoring`) ont été ajoutés au code pendant que la suite démarrait, avant leur migration ; résultat invalide, relancé après la migration (1027 passed).
+Task 2: Ruling: comparaisons enregistrées pour les 6 paires, ramenées aux valeurs exactes de l'échelle de Saaty (paire absente = 1) ; poids arrondis à 4 décimales ; lecture avec le droit sur un site, écriture avec un rôle valable sur tous les sites (comme les paramètres de l'organisation) ; aperçu `preview/` avec le seul droit de lecture ; pondération auditée — coût si faux : nul.
+Task 2: TDD : tests écrits avant le code, mais le code a été écrit avant leur premier passage (RED strict non observé).
+Task 2: complete (tests: test_ahp → 14 passed ; suite complète → 1027 passed ; makemigrations --check, spectacular OK)
+Task 3: Ruling: notes et totaux à 6 décimales (et non 4) pour ne pas fausser les égalités (0,86875 devenait 0,8688) ; délai réel d'un article chez un fournisseur = première réception de chaque ligne de BC − date de commande, sur 12 mois (les achats directs sans article ne comptent pas) ; classement global : organisation entière, droit `view_supplierscoring` ; « Nommer principal » : droit `change_supplieritem` sur tous les sites (comme les conditions d'achat au lot 9) ; filtre « principal ≠ meilleur » appliqué après le calcul, pagination sur la liste — coût si faux : nul.
+Task 3: complete (tests: test_ranking → 14 passed (RED vu : ImportError ; 1 échec d'arrondi corrigé) ; suite complète → 1027 passed ; ruff, makemigrations --check, spectacular --fail-on-warn OK)
+Task 4: Ruling: carte « Qualité de la commande » placée après les réceptions de la fiche BC, affichée dès la première réception ; onglet « Évaluation » de la fiche tiers et onglet « Historique des commandes » de la fiche article visibles avec le droit de lire les BC ; rang global affiché seulement avec le droit `view_supplierscoring` ; onglets de la fiche article pilotés pour que « Voir le classement des fournisseurs » ouvre « Fournisseurs et prix » ; liste du filtre fournisseur tirée de l'historique sans filtre — coût si faux : nul.
+Task 4: TDD : RED vu sur 3 tests ; les 2 tests d'absence (carte sans réception, onglet sans droit) passaient d'emblée (garde-fous).
+Task 4: complete (tests: purchasing-quality.test.tsx → 5 passed ; npm run test → 303 passed ; lint, typecheck, format:check, build OK)
+Task 5: Ruling: une liste de 17 choix par paire (« Prix face à Délai » ; « Prix modérément plus important (3) »…), aperçu en direct par `preview/` à chaque changement ; page « Classement des fournisseurs » au menu Achats (droit de lire les conditions), page « Pondération des critères » ouverte par un lien depuis le classement et la fiche article (pas d'entrée de menu) ; onglet « Global » visible avec `view_supplierscoring` ; pas de filtre par famille à l'écran (l'API le permet) ; notes par critère dans l'infobulle de la note ; « Nommer principal » seulement sur le premier quand il n'est pas le principal, avec le droit sur tous les sites — coût si faux : nul.
+Task 5: complete (tests: purchasing-ranking.test.tsx → 5 passed (RED vu : 5 échecs) ; npm run test → 308 passed ; lint, typecheck, format:check, build OK)
+Task 6: Ruling: l'historique du lot 10.1 donne des livraisons à tous les fournisseurs des conditions d'achat : pour montrer un fournisseur « Sans historique », le jeu de pondération ajoute un nouveau fournisseur à évaluer (Électro-Maintenance du Sahel, local, sans livraison) qui propose 4 pièces électriques 7 % moins cher que le principal (rang suivant) ; poids de démonstration conformité 42 %, prix 23 %, ponctualité 23 %, délai 12 % (CR 0,0038) ; jeu idempotent (rien si une pondération existe) — coût si faux : 4 conditions d'achat de démonstration en plus.
+Task 6: dev : migrate (purchasing 0008), seed_demo ×2 identiques, restart backend worker beat ; essai de bout en bout par Vite 21/21 (traces : pondération ré-enregistrée à l'identique par l'acheteur ; ELE-CON-00002 : principal changé puis rétabli, rang 3 du nouveau fournisseur remis à la main).
+Task 6: complete (tests: test_seed_scoring → 1 passed (RED vu : ModuleNotFoundError, puis assertion « sans historique » en échec avant l'ajout du nouveau fournisseur) ; suite complète → 1028 passed ; ruff, makemigrations --check, spectacular --fail-on-warn OK ; frontend 308 passed, lint, typecheck, format:check, build OK)
+Final review: self-review (no subagent tool)
+Final: Ruling: un fournisseur sans historique reçoit, pour la ponctualité et la conformité, la moyenne des notes des autres ; moins cher, il peut passer premier (ELE-CON-00002 dans le jeu) — les badges « Sans historique » et « Estimé » le signalent et le classement reste indicatif — coût si faux : un acheteur pressé nomme principal un fournisseur jamais éprouvé.
+Final: Ruling: l'évaluation et les classements portent sur toute l'organisation (les fournisseurs sont un référentiel commun) ; seuls les indicateurs de l'onglet « Évaluation » et l'historique d'un article sont limités aux sites lisibles — coût si faux : un responsable d'un seul site voit des notes nourries par les livraisons de l'autre site.
+Final: minor (deferred): `/supplier-rankings/` recalcule chaque article (requêtes par article ; taux de change non mis en cache d'un article à l'autre) et le montant des commandes ouvertes lit les lignes BC par BC.
+Final: minor (deferred): le rang global affiché dans l'onglet « Évaluation » vaut pour toute l'organisation, alors que les tuiles sont limitées aux sites lisibles.
+Final: minor (deferred): « Nommer principal » puis retour laisse deux conditions au rang 2 (comportement du lot 9 : l'ancien principal passe au rang 2 sans décaler les autres).
+Final: minor (deferred): pas de filtre par famille sur la page « Classement des fournisseurs » (l'API le permet).
+Final: minor (deferred): 45 articles du jeu ont un meilleur fournisseur différent du principal : le filtre « Principal ≠ meilleur » est très fourni.

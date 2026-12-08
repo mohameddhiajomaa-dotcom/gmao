@@ -1,0 +1,83 @@
+<h2>Filtre libre : tu construis le filtre dont tu as besoin</h2>
+<p class="subtitle">En plus des pastilles et de la recherche, un bouton « + Filtre personnalisé » ouvre un constructeur : tu choisis un champ, une condition, une valeur, tu enchaînes avec ET / OU, tu regroupes. Puis tu l'enregistres et tu l'épingles comme filtre rapide à toi.</p>
+
+<style>
+  .pl { font-family: system-ui, sans-serif; font-size: 12px; color: #1f2937; background: #fff; border-radius: 10px; padding: 12px; }
+  .pl * { box-sizing: border-box; }
+  .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .chip { border: 1px solid #d1d5db; border-radius: 999px; padding: 3px 10px; background: #fff; white-space: nowrap; }
+  .chip.on { background: #eef2ff; border-color: #6366f1; color: #3730a3; font-weight: 600; }
+  .chip.mine { border-color: #059669; color: #065f46; background: #ecfdf5; }
+  .chip.mine.on { background: #059669; color: #fff; }
+  .chip.add { border-style: dashed; color: #4f46e5; border-color: #818cf8; font-weight: 600; }
+  .search { flex: 1; min-width: 180px; border: 1px solid #d1d5db; border-radius: 8px; padding: 5px 10px; color: #6b7280; }
+  .muted { color: #6b7280; }
+  .builder { border: 1px solid #c7d2fe; border-radius: 10px; background: #fafaff; padding: 10px; margin-top: 10px; }
+  .cond { display: grid; grid-template-columns: 54px 190px 120px 1fr 22px; gap: 6px; align-items: center; margin: 5px 0; }
+  .sel { border: 1px solid #d1d5db; border-radius: 6px; padding: 4px 8px; background: #fff; }
+  .sel::after { content: " ▾"; color: #9ca3af; }
+  .val { border: 1px solid #d1d5db; border-radius: 6px; padding: 3px 6px; background: #fff; }
+  .tag { background: #eef2ff; color: #3730a3; border-radius: 4px; padding: 1px 6px; margin-right: 3px; }
+  .logic { font-weight: 700; color: #4f46e5; text-align: center; }
+  .group { border-left: 3px solid #a5b4fc; padding-left: 8px; margin: 6px 0 6px 60px; background: #fff; border-radius: 6px; padding-top: 4px; padding-bottom: 4px; }
+  .group .cond { grid-template-columns: 44px 180px 110px 1fr 22px; }
+  .link { color: #4f46e5; font-weight: 600; margin-right: 12px; }
+  .btn { border: 1px solid #d1d5db; border-radius: 6px; padding: 4px 12px; background: #fff; }
+  .btn.p { background: #4f46e5; color: #fff; border-color: #4f46e5; }
+  .result { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 6px; padding: 6px 8px; margin-top: 8px; }
+  .cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 6px; }
+  .cols div { border: 1px solid #e5e7eb; border-radius: 8px; padding: 6px 8px; background: #fff; }
+  .cols b { display: block; margin-bottom: 2px; }
+  .save { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; margin-top: 10px; border-top: 1px solid #e5e7eb; padding-top: 8px; }
+</style>
+
+<div class="pl">
+  <div class="row" style="margin-bottom:6px">
+    <span class="muted">Rapides :</span>
+    <div class="chip">Mon équipe</div>
+    <div class="chip">Préventifs de la semaine</div>
+    <div class="chip">Surchargés</div>
+    <span class="muted">· Mes filtres :</span>
+    <div class="chip mine on">★ Presses critiques en retard</div>
+    <div class="chip mine">★ Nuit sans électricien</div>
+    <div class="chip add">+ Filtre personnalisé</div>
+  </div>
+  <div class="row">
+    <div class="search">🔍 Chercher (machine, OT, personne, zone…)</div>
+    <div class="chip">Équipe ▾</div><div class="chip">Personne ▾</div><div class="chip">Métier ▾</div><div class="chip">Type ▾</div><div class="chip">★ Vues ▾</div>
+  </div>
+
+  <div class="builder">
+    <div class="row" style="justify-content:space-between"><b>Filtre personnalisé : « Presses critiques en retard »</b><span class="muted">✕ fermer</span></div>
+    <div class="muted" style="margin:2px 0 6px">Afficher les OT et les personnes qui remplissent :</div>
+
+    <div class="cond"><span class="logic">Où</span><span class="sel">Machine › criticité</span><span class="sel">est</span><span class="val"><span class="tag">A ✕</span><span class="tag">B ✕</span></span><span class="muted">🗑</span></div>
+    <div class="cond"><span class="logic">ET</span><span class="sel">Machine › zone</span><span class="sel">est dans</span><span class="val"><span class="tag">Atelier presses ✕</span> <span class="muted">(et ses sous-zones)</span></span><span class="muted">🗑</span></div>
+    <div class="cond"><span class="logic">ET</span><span class="sel">( groupe )</span><span class="sel">au moins une</span><span class="val muted">des conditions ci-dessous</span><span class="muted">🗑</span></div>
+    <div class="group">
+      <div class="cond"><span class="logic">Où</span><span class="sel">OT › échéance</span><span class="sel">est dépassée</span><span class="val muted">—</span><span class="muted">🗑</span></div>
+      <div class="cond"><span class="logic">OU</span><span class="sel">OT › hors semaine d'échéance</span><span class="sel">est</span><span class="val">oui</span><span class="muted">🗑</span></div>
+      <div class="cond"><span class="logic">OU</span><span class="sel">OT › priorité</span><span class="sel">≤</span><span class="val">P2</span><span class="muted">🗑</span></div>
+      <span class="link">+ condition</span>
+    </div>
+    <div class="cond"><span class="logic">ET</span><span class="sel">Personne › charge du jour</span><span class="sel">&gt;</span><span class="val">75 %</span><span class="muted">🗑</span></div>
+    <div style="margin-left:60px"><span class="link">+ condition</span><span class="link">+ groupe (OU)</span></div>
+
+    <div class="result">Aperçu en direct : <b>9 OT · 5 personnes · 2 équipes</b> — appliqué aux 3 onglets</div>
+
+    <div class="muted" style="margin-top:10px"><b style="color:#1f2937">Champs disponibles</b> (liste déroulante avec recherche) :</div>
+    <div class="cols">
+      <div><b>OT</b>type, statut, priorité, échéance, date planifiée, durée, en retard, hors semaine d'échéance, plan préventif, gamme, demandeur, pièces manquantes</div>
+      <div><b>Machine</b>code, famille, modèle, criticité, zone / emplacement, centre de coût, machine à l'arrêt</div>
+      <div><b>Personne</b>équipe, métier, poste (M, AM, N), habilitation, compétence, absent, d'astreinte, charge du jour / de la semaine</div>
+      <div><b>Charge</b>niveau (vert, orange, rouge), heures libres, surcharge, jour de la semaine</div>
+    </div>
+    <div class="muted" style="margin-top:6px">Conditions selon le champ : est, n'est pas, est dans, contient, &lt;, ≤, &gt;, ≥, entre, est vide, est dépassée, dans les N prochains jours.</div>
+
+    <div class="save">
+      <div class="row"><span class="muted">Nom</span><span class="val" style="min-width:200px">Presses critiques en retard</span>
+        <span>☑ épingler dans « Mes filtres »</span><span>☐ partager avec mon site</span><span>☐ par défaut à l'ouverture</span></div>
+      <div class="row"><span class="btn">Effacer</span><span class="btn p">Enregistrer et appliquer</span></div>
+    </div>
+  </div>
+</div>
